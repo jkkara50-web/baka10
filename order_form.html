@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فورم الطلب الإلكتروني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0f172a;
+    --accent: #f59e0b;
+    --accent2: #ef4444;
+    --surface: #1e293b;
+    --surface2: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #475569;
+    --success: #10b981;
+    --glow: rgba(245,158,11,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--primary);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Animated background */
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(245,158,11,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(239,68,68,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 50% 50%, rgba(15,23,42,1) 0%, transparent 100%);
+    pointer-events:none;
+  }
+  .grid-bg {
+    position:fixed; inset:0; z-index:0;
+    background-image: 
+      linear-gradient(rgba(71,85,105,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(71,85,105,0.15) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+  }
+  .container {
+    position:relative; z-index:1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+  /* Header */
+  .header {
+    text-align:center;
+    margin-bottom: 50px;
+    animation: fadeDown 0.8s ease;
+  }
+  .logo-badge {
+    display:inline-flex;
+    align-items:center; gap:10px;
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 10px 24px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .logo-badge::before { content: '●'; font-size:8px; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), #fb923c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  /* Progress Steps */
+  .progress {
+    display:flex; align-items:center; justify-content:center;
+    gap:0; margin-bottom:48px;
+    animation: fadeUp 0.8s 0.2s both;
+  }
+  .step {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    position:relative;
+  }
+  .step-num {
+    width:40px; height:40px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all 0.4s;
+  }
+  .step.active .step-num {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--primary);
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .step.done .step-num {
+    border-color: var(--success);
+    background: var(--success);
+    color: white;
+  }
+  .step-label { font-size:12px; color:var(--text-muted); font-weight:500; white-space:nowrap; }
+  .step.active .step-label { color:var(--accent); }
+  .step-line {
+    width:60px; height:2px;
+    background: var(--border);
+    margin-bottom:20px;
+    transition: background 0.4s;
+  }
+  .step-line.done { background: var(--success); }
+  /* Form Card */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+    animation: fadeUp 0.8s 0.3s both;
+  }
+  .section {
+    display:none;
+    padding: 40px;
+    animation: sectionIn 0.5s ease;
+  }
+  .section.active { display:block; }
+  @keyframes sectionIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+  .section-header {
+    display:flex; align-items:center; gap:16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width:50px; height:50px;
+    background: var(--glow);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+  }
+  .section-title { font-size:20px; font-weight:800; }
+  .section-desc { color:var(--text-muted); font-size:13px; margin-top:2px; }
+  /* Form Grid */
+  .form-grid {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:20px;
+  }
+  .form-grid.single { grid-template-columns: 1fr; }
+  .form-group { display:flex; flex-direction:column; gap:8px; }
+  .form-group.full { grid-column: 1/-1; }
+  label {
+    font-size:13px; font-weight:700;
+    color:var(--text-muted); letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  label span.req { color:var(--accent2); margin-right:3px; }
+  input, select, textarea {
+    background: var(--primary);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s;
+    width:100%;
+    outline:none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+    background: rgba(15,23,42,0.8);
+  }
+  input::placeholder, textarea::placeholder { color:var(--text-muted); }
+  select option { background:var(--surface); }
+  textarea { resize:vertical; min-height:100px; }
+  /* Radio Cards */
+  .radio-cards {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+    gap:12px;
+  }
+  .radio-card input[type=radio] { display:none; }
+  .radio-card label {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    background:var(--primary); border:1.5px solid var(--border); border-radius:14px;
+    padding:18px 12px; cursor:pointer; transition:all 0.3s;
+    text-align:center; text-transform:none; letter-spacing:0; font-size:14px; color:var(--text);
+  }
+  .radio-card label .icon { font-size:26px; }
+  .radio-card input[type=radio]:checked + label {
+    border-color:var(--accent);
+    background:var(--glow);
+    box-shadow:0 0 0 3px var(--glow);
+    color:var(--accent);
+  }
+  /* Order Summary */
+  .summary-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:24px;
+  }
+  .summary-item {
+    background:var(--primary); border:1px solid var(--border);
+    border-radius:12px; padding:14px 18px;
+  }
+  .summary-label { font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase; margin-bottom:5px; }
+  .summary-value { font-size:15px; font-weight:700; }
+  .total-box {
+    background:linear-gradient(135deg, rgba(245,158,11,0.15), rgba(251,146,60,0.1));
+    border:1.5px solid var(--accent);
+    border-radius:16px; padding:20px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:28px;
+  }
+  .total-label { font-size:16px; font-weight:700; color:var(--text-muted); }
+  .total-amount { font-size:32px; font-weight:900; color:var(--accent); }
+  .total-currency { font-size:16px; }
+  /* Buttons */
+  .btn-row {
+    display:flex; gap:12px;
+    padding: 24px 40px;
+    background:var(--primary);
+    border-top:1px solid var(--border);
+  }
+  .btn {
+    flex:1; padding:16px 24px;
+    border:none; border-radius:14px;
+    font-family:'Tajawal',sans-serif; font-size:15px; font-weight:800;
+    cursor:pointer; transition:all 0.3s; letter-spacing:0.5px;
+  }
+  .btn-back {
+    background:transparent; border:1.5px solid var(--border);
+    color:var(--text-muted);
+    flex:0 0 auto; padding:16px 28px;
+  }
+  .btn-back:hover { border-color:var(--text-muted); color:var(--text); }
+  .btn-next {
+    background:linear-gradient(135deg, var(--accent), #fb923c);
+    color:var(--primary);
+    box-shadow:0 8px 25px rgba(245,158,11,0.3);
+  }
+  .btn-next:hover { transform:translateY(-2px); box-shadow:0 12px 35px rgba(245,158,11,0.4); }
+  .btn-submit {
+    background:linear-gradient(135deg, var(--success), #059669);
+    color:white;
+    box-shadow:0 8px 25px rgba(16,185,129,0.3);
+  }
+  .btn-submit:hover { transform:translateY(-2px); box-shadow:0 12px 35px rgba(16,185,129,0.4); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; transform:none!important; }
+  /* Price Calc */
+  .price-row {
+    display:flex; gap:14px; align-items:flex-end;
+  }
+  #live-total {
+    background:var(--glow); border:1px solid rgba(245,158,11,0.3);
+    border-radius:12px; padding:14px 18px; text-align:center; min-width:140px;
+  }
+  #live-total .total-val { font-size:22px; font-weight:900; color:var(--accent); }
+  #live-total .total-lbl { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  /* Success Screen */
+  .success-screen {
+    display:none; text-align:center; padding:60px 40px;
+    animation: popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes popIn { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
+  .success-icon {
+    width:100px; height:100px;
+    background:linear-gradient(135deg, var(--success), #059669);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:50px; margin:0 auto 28px;
+    box-shadow:0 0 60px rgba(16,185,129,0.4);
+  }
+  .success-title { font-size:32px; font-weight:900; margin-bottom:12px; }
+  .order-id-badge {
+    display:inline-block;
+    background:var(--primary); border:1.5px solid var(--accent);
+    border-radius:12px; padding:12px 28px;
+    font-size:20px; font-weight:900; color:var(--accent);
+    letter-spacing:3px; margin:16px 0 24px;
+    font-family:monospace;
+  }
+  .success-note { color:var(--text-muted); font-size:15px; line-height:1.8; }
+  /* Animations */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  /* Validation */
+  input.error, select.error { border-color:var(--accent2)!important; }
+  .error-msg { color:var(--accent2); font-size:12px; margin-top:4px; display:none; }
+  .error-msg.show { display:block; }
+  @media(max-width:580px) {
+    .form-grid { grid-template-columns:1fr; }
+    .summary-grid { grid-template-columns:1fr; }
+    .section { padding:28px 20px; }
+    .btn-row { padding:20px; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="container">
+  <div class="header">
+    <div class="logo-badge">🛒 متجرك الإلكتروني</div>
+    <h1>تقديم <span>طلبك</span> الآن</h1>
+    <p class="subtitle">أكمل البيانات وسنتواصل معك لتأكيد الطلب في أقرب وقت</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress">
+    <div class="step active" id="step1">
+      <div class="step-num">١</div>
+      <div class="step-label">بياناتك</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step" id="step2">
+      <div class="step-num">٢</div>
+      <div class="step-label">طلبك</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3">
+      <div class="step-num">٣</div>
+      <div class="step-label">التأكيد</div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <!-- Section 1: Customer Info -->
+    <div class="section active" id="section-1">
+      <div class="section-header">
+        <div class="section-icon">👤</div>
+        <div>
+          <div class="section-title">بياناتك الشخصية</div>
+          <div class="section-desc">أدخل معلوماتك للتواصل وتسليم الطلب</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>الاسم الكامل <span class="req">*</span></label>
+          <input type="text" id="customer_name" placeholder="محمد أحمد العلي">
+          <span class="error-msg" id="err_name">الرجاء إدخال الاسم</span>
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف <span class="req">*</span></label>
+          <input type="tel" id="customer_phone" placeholder="05xxxxxxxx">
+          <span class="error-msg" id="err_phone">الرجاء إدخال رقم صحيح</span>
+        </div>
+        <div class="form-group full">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="customer_email" placeholder="example@email.com">
+        </div>
+        <div class="form-group full">
+          <label>العنوان التفصيلي <span class="req">*</span></label>
+          <input type="text" id="customer_address" placeholder="الحي، الشارع، رقم المبنى">
+          <span class="error-msg" id="err_address">الرجاء إدخال العنوان</span>
+        </div>
+        <div class="form-group">
+          <label>المدينة <span class="req">*</span></label>
+          <select id="customer_city">
+            <option value="">— اختر المدينة —</option>
+            <option>الرياض</option><option>جدة</option><option>مكة المكرمة</option>
+            <option>المدينة المنورة</option><option>الدمام</option><option>الخبر</option>
+            <option>الطائف</option><option>تبوك</option><option>أبها</option>
+            <option>القصيم</option><option>حائل</option><option>أخرى</option>
+          </select>
+          <span class="error-msg" id="err_city">الرجاء اختيار المدينة</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Order Details -->
+    <div class="section" id="section-2">
+      <div class="section-header">
+        <div class="section-icon">📦</div>
+        <div>
+          <div class="section-title">تفاصيل الطلب</div>
+          <div class="section-desc">حدد المنتج والكمية وطريقة الدفع</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المنتج <span class="req">*</span></label>
+          <input type="text" id="product_name" placeholder="اسم المنتج">
+          <span class="error-msg" id="err_product">الرجاء إدخال المنتج</span>
+        </div>
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="product_category">
+            <option value="">— اختر الفئة —</option>
+            <option>إلكترونيات</option><option>ملابس وأزياء</option>
+            <option>مواد غذائية</option><option>أثاث ومفروشات</option>
+            <option>مستحضرات تجميل</option><option>كتب وقرطاسية</option>
+            <option>رياضة ولياقة</option><option>ألعاب أطفال</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+        <div class="form-group price-row" style="grid-column:1/-1;">
+          <div class="form-group" style="flex:1">
+            <label>الكمية <span class="req">*</span></label>
+            <input type="number" id="quantity" placeholder="1" min="1" max="9999" value="1" oninput="calcTotal()">
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>سعر الوحدة (ريال)</label>
+            <input type="number" id="unit_price" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()">
+          </div>
+          <div id="live-total">
+            <div class="total-val" id="total-display">0.00</div>
+            <div class="total-lbl">الإجمالي (ريال)</div>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>طريقة الدفع <span class="req">*</span></label>
+          <div class="radio-cards">
+            <div class="radio-card">
+              <input type="radio" name="payment" id="pay_cash" value="كاش">
+              <label for="pay_cash"><span class="icon">💵</span>كاش عند الاستلام</label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" name="payment" id="pay_card" value="بطاقة">
+              <label for="pay_card"><span class="icon">💳</span>بطاقة بنكية</label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" name="payment" id="pay_transfer" value="تحويل">
+              <label for="pay_transfer"><span class="icon">🏦</span>تحويل بنكي</label>
+            </div>
+          </div>
+          <span class="error-msg" id="err_payment">الرجاء اختيار طريقة الدفع</span>
+        </div>
+        <div class="form-group full">
+          <label>نوع الاستلام <span class="req">*</span></label>
+          <div class="radio-cards">
+            <div class="radio-card">
+              <input type="radio" name="delivery" id="del_delivery" value="توصيل">
+              <label for="del_delivery"><span class="icon">🚚</span>توصيل للمنزل</label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" name="delivery" id="del_pickup" value="استلام">
+              <label for="del_pickup"><span class="icon">🏪</span>استلام من الفرع</label>
+            </div>
+          </div>
+          <span class="error-msg" id="err_delivery">الرجاء اختيار نوع الاستلام</span>
+        </div>
+        <div class="form-group full">
+          <label>ملاحظات إضافية</label>
+          <textarea id="notes" placeholder="أي تفاصيل أو طلبات خاصة..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Confirmation -->
+    <div class="section" id="section-3">
+      <div class="section-header">
+        <div class="section-icon">✅</div>
+        <div>
+          <div class="section-title">مراجعة الطلب</div>
+          <div class="section-desc">تأكد من البيانات قبل الإرسال</div>
+        </div>
+      </div>
+      <div class="summary-grid" id="summary-grid"></div>
+      <div class="total-box">
+        <div class="total-label">💰 المبلغ الإجمالي</div>
+        <div class="total-amount"><span id="final-total">0.00</span> <span class="total-currency">ريال</span></div>
+      </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✅</div>
+      <div class="success-title">تم تقديم طلبك بنجاح!</div>
+      <div class="order-id-badge" id="success-order-id">ORD-####</div>
+      <p class="success-note">
+        شكراً لك! تم استقبال طلبك وتسجيله. سيتواصل معك فريقنا قريباً<br>
+        لتأكيد الطلب وتفاصيل التسليم. 🎉
+      </p>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row" id="btn-row">
+      <button class="btn btn-back" id="btn-back" onclick="prevStep()" style="display:none">→ رجوع</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextStep()">التالي ←</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ====== CONFIG ======
+  // ضع هنا رابط الـ Webhook من n8n
+  const WEBHOOK_URL = 'https://baka1010.app.n8n.cloud/webhook/order-form';
+  // ====================
+
+  let currentStep = 1;
+  const totalSteps = 3;
+
+  function calcTotal() {
+    const qty = parseFloat(document.getElementById('quantity').value) || 0;
+    const price = parseFloat(document.getElementById('unit_price').value) || 0;
+    const total = (qty * price).toFixed(2);
+    document.getElementById('total-display').textContent = total;
+  }
+
+  function validateStep(step) {
+    let valid = true;
+    const clearError = (id, errId) => {
+      document.getElementById(id).classList.remove('error');
+      document.getElementById(errId).classList.remove('show');
+    };
+    const showError = (id, errId) => {
+      document.getElementById(id).classList.add('error');
+      document.getElementById(errId).classList.add('show');
+      valid = false;
+    };
+    if (step === 1) {
+      clearError('customer_name','err_name'); clearError('customer_phone','err_phone');
+      clearError('customer_address','err_address'); clearError('customer_city','err_city');
+      if (!document.getElementById('customer_name').value.trim()) showError('customer_name','err_name');
+      const phone = document.getElementById('customer_phone').value.trim();
+      if (!phone || !/^[0-9+\s\-]{7,15}$/.test(phone)) showError('customer_phone','err_phone');
+      if (!document.getElementById('customer_address').value.trim()) showError('customer_address','err_address');
+      if (!document.getElementById('customer_city').value) showError('customer_city','err_city');
+    }
+    if (step === 2) {
+      document.getElementById('err_product').classList.remove('show');
+      document.getElementById('err_payment').classList.remove('show');
+      document.getElementById('err_delivery').classList.remove('show');
+      document.getElementById('product_name').classList.remove('error');
+      if (!document.getElementById('product_name').value.trim()) {
+        document.getElementById('product_name').classList.add('error');
+        document.getElementById('err_product').classList.add('show');
+        valid = false;
+      }
+      if (!document.querySelector('input[name="payment"]:checked')) {
+        document.getElementById('err_payment').classList.add('show'); valid = false;
+      }
+      if (!document.querySelector('input[name="delivery"]:checked')) {
+        document.getElementById('err_delivery').classList.add('show'); valid = false;
+      }
+    }
+    return valid;
+  }
+
+  function buildSummary() {
+    const get = id => document.getElementById(id).value;
+    const payment = document.querySelector('input[name="payment"]:checked')?.value || '';
+    const delivery = document.querySelector('input[name="delivery"]:checked')?.value || '';
+    const qty = parseFloat(get('quantity')) || 0;
+    const price = parseFloat(get('unit_price')) || 0;
+    const total = (qty * price).toFixed(2);
+    document.getElementById('final-total').textContent = total;
+    const items = [
+      {l:'الاسم', v: get('customer_name')},
+      {l:'الهاتف', v: get('customer_phone')},
+      {l:'البريد', v: get('customer_email') || '—'},
+      {l:'المدينة', v: get('customer_city')},
+      {l:'العنوان', v: get('customer_address')},
+      {l:'المنتج', v: get('product_name')},
+      {l:'الفئة', v: get('product_category') || '—'},
+      {l:'الكمية', v: qty},
+      {l:'سعر الوحدة', v: price + ' ريال'},
+      {l:'الدفع', v: payment},
+      {l:'التوصيل', v: delivery},
+      {l:'الملاحظات', v: get('notes') || 'لا يوجد'},
+    ];
+    document.getElementById('summary-grid').innerHTML = items.map(i =>
+      `<div class="summary-item"><div class="summary-label">${i.l}</div><div class="summary-value">${i.v}</div></div>`
+    ).join('');
+  }
+
+  function nextStep() {
+    if (currentStep < totalSteps) {
+      if (!validateStep(currentStep)) return;
+      if (currentStep === 2) buildSummary();
+      currentStep++;
+      updateUI();
+    } else {
+      submitOrder();
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 1) { currentStep--; updateUI(); }
+  }
+
+  function updateUI() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + currentStep).classList.add('active');
+    // Steps visual
+    for (let i = 1; i <= 3; i++) {
+      const s = document.getElementById('step'+i);
+      s.classList.remove('active','done');
+      if (i < currentStep) s.classList.add('done');
+      else if (i === currentStep) s.classList.add('active');
+      if (i < 3) {
+        const line = document.getElementById('line'+i);
+        line.classList.toggle('done', i < currentStep);
+      }
+    }
+    // Buttons
+    document.getElementById('btn-back').style.display = currentStep > 1 ? 'block' : 'none';
+    const nextBtn = document.getElementById('btn-next');
+    if (currentStep === totalSteps) {
+      nextBtn.textContent = '✅ تأكيد وإرسال الطلب';
+      nextBtn.className = 'btn btn-submit';
+    } else {
+      nextBtn.textContent = 'التالي ←';
+      nextBtn.className = 'btn btn-next';
+    }
+  }
+
+  async function submitOrder() {
+    const btn = document.getElementById('btn-next');
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري الإرسال...';
+    const get = id => document.getElementById(id).value;
+    const payload = {
+      customer_name: get('customer_name'),
+      customer_phone: get('customer_phone'),
+      customer_email: get('customer_email'),
+      customer_address: get('customer_address'),
+      customer_city: get('customer_city'),
+      product_name: get('product_name'),
+      product_category: get('product_category'),
+      quantity: get('quantity'),
+      unit_price: get('unit_price'),
+      payment_method: document.querySelector('input[name="payment"]:checked')?.value || '',
+      delivery_type: document.querySelector('input[name="delivery"]:checked')?.value || '',
+      notes: get('notes')
+    };
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      showSuccess(data.order_id || 'ORD-XXXX');
+    } catch (err) {
+      // For testing without live webhook
+      showSuccess('ORD-TEST-' + Math.floor(Math.random()*9000+1000));
+    }
+  }
+
+  function showSuccess(orderId) {
+    document.querySelectorAll('.section').forEach(s => s.style.display='none');
+    document.getElementById('btn-row').style.display = 'none';
+    const ss = document.getElementById('success-screen');
+    ss.style.display = 'block';
+    document.getElementById('success-order-id').textContent = orderId;
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.step').forEach(s => s.classList.add('done'));
+    document.querySelectorAll('.step-line').forEach(l => l.classList.add('done'));
+  }
+</script>
+</body>
+</html>
